@@ -1,24 +1,24 @@
 import OBR, {
     buildLabel,
-    InteractionManager,
-    Label,
-    ToolContext,
-    ToolEvent,
-    ToolIcon,
-    ToolMode,
+    type InteractionManager,
+    type Label,
+    type ToolContext,
+    type ToolEvent,
+    type ToolIcon,
+    type ToolMode,
 } from '@owlbear-rodeo/sdk';
 
 export default class Mode implements ToolMode {
 
     readonly id: string = 'uk.co.davidsev.coords/mode';
     readonly icons: ToolIcon[] = [{
-        icon: '/icon.svg',
+        icon: `${URL_PREFIX}/icon.svg`,
         label: 'Coords',
         filter: {
             activeTools: ['uk.co.davidsev.coords'],
         },
     }];
-    private interaction?: InteractionManager<Label> = undefined;
+    private interaction: InteractionManager<Label> | undefined = undefined;
 
     private createLabel (x: number, y: number): Label {
         return buildLabel()
@@ -31,7 +31,7 @@ export default class Mode implements ToolMode {
             .build();
     }
 
-    async onToolMove (context: ToolContext, event: ToolEvent) {
+    async onToolMove (_context: ToolContext, event: ToolEvent) {
         // Make the label if we need to.
         if (!this.interaction)
             this.interaction = await OBR.interaction.startItemInteraction(this.createLabel(event.pointerPosition.x, event.pointerPosition.y));
@@ -44,9 +44,9 @@ export default class Mode implements ToolMode {
         });
     }
 
-    onDeactivate (context: ToolContext) {
+    onDeactivate () {
         if (this.interaction) {
-            const [_, stop] = this.interaction;
+            const [, stop] = this.interaction;
             stop();
             this.interaction = undefined;
         }

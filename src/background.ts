@@ -8,7 +8,7 @@ export function initBackground () {
             shortcut: 'C',
             icons: [
                 {
-                    icon: '/icon.svg',
+                    icon: `${URL_PREFIX}/icon.svg`,
                     label: 'Coords',
                 },
             ],
