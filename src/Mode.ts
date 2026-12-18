@@ -39,7 +39,7 @@ export default class Mode implements ToolMode {
         // Update the label.
         const [update] = this.interaction;
         update((label: Label) => {
-            label.text.plainText = `${event.pointerPosition.x}, ${event.pointerPosition.y}`;
+            label.text.plainText = `${event.pointerPosition.x.toFixed(0)}, ${event.pointerPosition.y.toFixed(0)}`;
             label.position = { x: event.pointerPosition.x, y: event.pointerPosition.y };
         });
     }
