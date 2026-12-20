@@ -1,6 +1,5 @@
 import OBR, {
     buildLabel,
-    type InteractionManager,
     type Label,
     type ToolContext,
     type ToolEvent,
@@ -18,37 +17,40 @@ export default class Mode implements ToolMode {
             activeTools: ['uk.co.davidsev.coords'],
         },
     }];
-    private interaction: InteractionManager<Label> | undefined = undefined;
+    private label: Promise<Label> | null = null;
 
-    private createLabel (x: number, y: number): Label {
-        return buildLabel()
-            .plainText(`${x}, ${y}`)
-            .strokeColor('#FFFFFF')
-            .position({ x, y })
-            .locked(true)
-            .disableHit(true)
-            .layer('POPOVER')
-            .build();
+    private getLabel (): Promise<Label> {
+        if (!this.label) {
+            const label = buildLabel()
+                .strokeColor('#FFFFFF')
+                .locked(true)
+                .disableHit(true)
+                .layer('POPOVER')
+                .build();
+            this.label = OBR.scene.local.addItems([label]).then(() => label);
+        }
+
+        return this.label;
     }
 
     async onToolMove (_context: ToolContext, event: ToolEvent) {
-        // Make the label if we need to.
-        if (!this.interaction)
-            this.interaction = await OBR.interaction.startItemInteraction(this.createLabel(event.pointerPosition.x, event.pointerPosition.y));
 
-        // Update the label.
-        const [update] = this.interaction;
-        update((label: Label) => {
-            label.text.plainText = `${event.pointerPosition.x.toFixed(0)}, ${event.pointerPosition.y.toFixed(0)}`;
-            label.position = { x: event.pointerPosition.x, y: event.pointerPosition.y };
-        });
+        await OBR.scene.local.updateItems([await this.getLabel()], items => {
+            const label = items[0];
+            if (label) {
+                const x = event.pointerPosition.x;
+                const y = event.pointerPosition.y;
+                label.text.plainText = `${x.toFixed(0)}, ${y.toFixed(0)}`;
+                label.position = { x, y };
+            }
+        }, true);
     }
 
-    onDeactivate () {
-        if (this.interaction) {
-            const [, stop] = this.interaction;
-            stop();
-            this.interaction = undefined;
+    async onDeactivate () {
+        if (this.label) {
+            const label = this.label;
+            this.label = null; // Clear before the await so there's no overlap between removing the old and adding a new.
+            await OBR.scene.local.deleteItems([(await label).id]);
         }
     }
 }
